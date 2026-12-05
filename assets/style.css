@@ -17,3 +17,20 @@ header{border-bottom:0}header:after{content:"";display:block;height:8px;backgrou
 @media(min-width:761px){#sidebar{top:73px;height:calc(100vh - 73px)}}
 #sidebar a{border-radius:6px}#sidebar a.selected{border-radius:0 6px 6px 0}
 pre,table,.callout,.card{border-radius:10px}
+
+/* Header: same measurements as mkdsrust.com (h-16, gap-6, theme toggle h-9, red btn-sm Download). */
+header{background:color-mix(in srgb,var(--paper) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.header-inner{padding:0 24px;gap:24px;min-height:64px}
+header nav a{padding:4px 0;transition:color .12s}header nav a:hover{color:var(--ink)}
+header nav [aria-current]{border-bottom:0;position:relative}header nav [aria-current]:after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:3px;background:var(--flag)}
+.header-actions{margin-left:auto;display:flex;align-items:center;gap:16px}
+#theme-toggle,#theme-toggle{margin-left:0;height:36px;padding:0 10px;gap:6px;font-size:12px;font-weight:500;border:1px solid var(--strong);border-radius:0;background:none;color:var(--muted);display:inline-flex;align-items:center;cursor:pointer;transition:color .12s}
+#theme-toggle:hover{color:var(--ink)}
+.tt-icon{display:inline-flex}
+.header-download{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:4.8px 11.2px;border-radius:8px;font-weight:600;font-size:13.1px;line-height:1.2;color:#fff;background:var(--action);border:1px solid var(--action);box-shadow:0 2px 0 color-mix(in srgb,var(--action) 55%,#000);transition:background-color .12s}
+.header-download:hover{color:#fff;background:color-mix(in srgb,var(--action) 88%,#fff)}
+#menu-toggle{border-radius:0;height:36px}
+@media(max-width:760px){.header-inner{padding:10px 16px;gap:12px}.header-actions{gap:12px}#menu-toggle{margin-left:0}#sidebar{top:126px;height:calc(100dvh - 126px)}}
+@media(max-width:420px){.tt-label{display:none}}
+#menu-toggle{width:36px;height:36px;padding:0;align-items:center;justify-content:center;color:var(--ink)}
+@media(max-width:760px){#menu-toggle{display:inline-flex}#sidebar{top:118px;height:calc(100dvh - 118px)}}

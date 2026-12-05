@@ -136,11 +136,25 @@ for (const pre of document.querySelectorAll('article.prose pre')) {
   if (!btn) return;
   const order = ["system", "light", "dark"], label = { system: "System", light: "Light", dark: "Dark" };
   const current = () => document.documentElement.getAttribute("data-theme") || "system";
-  const show = () => { btn.textContent = label[current()]; btn.setAttribute("aria-label", `Colour theme: ${label[current()]}. Click to change.`); };
+  // Same icons as the toggle on mkdsrust.com.
+  const icons = {
+    system: '<svg width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>',
+    light: '<svg width="14" height="14" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></g></svg>',
+    dark: '<svg width="14" height="14" viewBox="0 0 16 16"><path d="M13.5 10.5A6 6 0 0 1 5.5 2.5a6 6 0 1 0 8 8z" fill="currentColor"/></svg>',
+  };
+  const iconEl = btn.querySelector(".tt-icon"), labelEl = btn.querySelector(".tt-label");
+  const show = () => {
+    const m = current();
+    if (iconEl) iconEl.innerHTML = icons[m]; if (labelEl) labelEl.textContent = label[m]; else btn.textContent = label[m];
+    btn.setAttribute("aria-label", `Colour theme: ${label[m]}. Click to change.`); btn.title = `Theme: ${label[m]}`;
+  };
   btn.addEventListener("click", () => {
     const next = order[(order.indexOf(current()) + 1) % 3];
     if (next === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", next);
     try { next === "system" ? localStorage.removeItem("theme") : localStorage.setItem("theme", next); } catch {}
+    // Shared with mkdsrust.com through a cookie on the parent domain, so the choice carries between the two sites.
+    const domain = /(^|\.)mkdsrust\.com$/.test(location.hostname) ? "; domain=mkdsrust.com" : "";
+    document.cookie = `theme=${next}; path=/; max-age=31536000; SameSite=Lax${domain}`;
     show();
   });
   show();
