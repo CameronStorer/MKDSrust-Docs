@@ -1,7 +1,7 @@
 # Project status
 <!-- Start here -->
 
-Reviewed **2026-12-07**, MKDSrust **v2.1.0**. This page is the current summary; source reports keep their dated measurements and may describe earlier stages.
+Reviewed **2026-12-07**, MKDSrust **v2.2.0**. This page is the current summary; source reports keep their dated measurements and may describe earlier stages.
 
 MKDSrust's goal: **play Mario Kart DS natively on PC, and mod it.** One program builds the game from your own dump once, then opens it like any other game.
 
@@ -9,7 +9,7 @@ MKDSrust's goal: **play Mario Kart DS natively on PC, and mod it.** One program 
 |---|---|
 | **Recompilation** | ✅ Complete. All 12,736 functions (ARM9 and ARM7) are translated to Rust; no interpreter in the game path. Exact mode matches the DS frame for frame. |
 | **Decompilation** | ✅ Complete in scope: 9,446 of 9,496 in-scope functions (99.5%) are named and every pointer argument is typed. ARM7 code (replaced by native services) and the online code are out of scope. |
-| **PC release** | ✅ v2.1.0 for Windows 10/11 and Linux x86_64 (also SteamOS on the Steam Deck). Asks for the ROM once, builds with a precompiled runtime (no Visual Studio, Rust or system packages), and rebuilds after updates from the copy it kept. Settings, controls, saves and mods are in the game's **F10** menu. Also available through [RecompLauncher](https://recomplauncher.com/game/mkdsrust). |
+| **PC release** | ✅ v2.2.0 for Windows 10/11 and Linux x86_64 (also SteamOS on the Steam Deck). Asks for the ROM once, builds with a precompiled runtime (no Visual Studio, Rust or system packages), and rebuilds after updates from the copy it kept. Settings, controls, saves, mods and (since 2.2.0) 30 achievements read from your own save are in the game's **F10** menu. Also available through [RecompLauncher](https://recomplauncher.com/game/mkdsrust). |
 | **Built-in mods** | ✅ Widescreen (16:10, 16:9, 21:9, map overlay, Combined layout), Camera (zoom, rear view), Local network play, Online play (Nintendo WFC through WiiLink WFC). 🧪 Couch: split screen for 2-4 players (experimental). All off by default. |
 | **Performance** | ✅ Since 2.0.1/2.0.2 the DS work behind each frame takes well under half the time it did in 2.0.0 (reference race: 74.5 s of computing in 2.0.0, about 31 s now), with identical gameplay and sound. |
 | **Readable Rust** | 🟡 In progress, speed first: generated code now reaches the game's memory directly, 269 functions no longer receive the memory bus at all, and four kart-physics functions exist as plain Rust (opt-in, `MKDS_NATIVES=gameplay`). `MKDSrust --readable-source <folder>` writes the Rust generated for your copy with real names. |
@@ -19,9 +19,8 @@ MKDSrust's goal: **play Mario Kart DS natively on PC, and mod it.** One program 
 | **Mod hub** (uploads, accounts) | ⏸ Parked; [mkdsrust.com/mods](https://mkdsrust.com/mods) lists the curated `Mods/` folder instead. |
 
 ## In progress and next
-1. **Achievements**, requested by RecompLauncher players: unlocks read from the game's own progress, shown in F10.
-2. **Android and polish**: real-phone testing, controller and Steam Deck checks, split screen on real controllers.
-3. **Readable Rust where it pays**: functions that cost speed first, then the systems people mod (karts, items, physics, menus), organised by game system.
+1. **Android and polish**: real-phone testing, controller and Steam Deck checks, split screen on real controllers.
+2. **Readable Rust where it pays**: functions that cost speed first, then the systems people mod (karts, items, physics, menus), organised by game system.
 
 These are **planned or in progress, not finished**.
 

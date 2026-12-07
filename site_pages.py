@@ -71,7 +71,7 @@ FACTS = [
     ('Native', 'Mario Kart DS rebuilt as a Windows and Linux program written in Rust. No CPU emulator runs while you play.'),
     ('From your cartridge', 'MKDSrust builds the game on your computer from your own dump, asked for once. Nothing from Nintendo is downloaded or shared.'),
     ('Nothing to set up', 'No Visual Studio, Rust or system packages. The first start builds the game with a precompiled runtime, then opens it.'),
-    ('Everything in F10', 'Press F10 in the game for settings, saves and the built-in mods: widescreen, split screen, local network and online play. Vanilla by default.'),
+    ('Everything in F10', 'Press F10 in the game for settings, saves, 30 achievements (what your save already earned counts) and the built-in mods: widescreen, split screen, local network and online play. Vanilla by default.'),
     ('Light on your PC', 'Since 2.0.2 the DS work behind each frame takes well under half the time it did in 2.0.0, frame for frame the same game. That matters most for four-player split screen and older machines.'),
     ('Open source', 'Code under GPL-3.0, docs under CC BY-SA 4.0. MKDSrust can write the generated Rust for your copy of the game, with real names.'),
 ]
