@@ -60,6 +60,7 @@ class SiteTests(unittest.TestCase):
                 if '://' in href or href.startswith('mailto:'):
                     continue
                 target, _, fragment = href.partition('#')
+                target = target.split('?', 1)[0]  # asset version tags (?v=)
                 dest = target_of(path, target)
                 self.assertTrue(dest.is_file(), (str(path.relative_to(out)), href))
                 if fragment:

@@ -169,6 +169,14 @@ def build(catalog=None):
 <noscript><p>The interactive explorer needs JavaScript. <a href="docs--function_map.html">Read the function map</a> instead.</p></noscript>'''
     (DOCS / 'functions.html').write_text(frame('Function explorer', explorer, 'functions.html'), encoding='utf-8')
     pages.write_site(OUT, sorted(p.name for p in DOCS.glob('*.html')), catalog)
+    # Cloudflare lets browsers keep assets for hours: a changed file gets a new URL (its content hash).
+    tags = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()[:10] for p in (OUT / 'assets').iterdir() if p.is_file()}
+    asset = re.compile(r"""(/assets/([A-Za-z0-9_.-]+))(?=["')\s])""")
+    for page_file in OUT.rglob('*.html'):
+        text = page_file.read_text(encoding='utf-8')
+        tagged = asset.sub(lambda m: f"{m.group(1)}?v={tags[m.group(2)]}" if m.group(2) in tags else m.group(0), text)
+        if tagged != text:
+            page_file.write_text(tagged, encoding='utf-8')
     (OUT / '.nojekyll').write_text('', encoding='utf-8')
     print(f'Built {len(documents)} documentation pages and {len(functions):,} function records')
 
