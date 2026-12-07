@@ -21,6 +21,8 @@ MKDSrust's goal: **play Mario Kart DS natively on PC, and mod it.** One program 
 ## In progress and next
 1. **Android and polish**: real-phone testing, controller and Steam Deck checks, split screen on real controllers.
 2. **Readable Rust where it pays**: functions that cost speed first, then the systems people mod (karts, items, physics, menus), organised by game system.
+3. **Nintendo 3DS** (after readable Rust): a homebrew 3DS build from your own ROM.
+4. **Nintendo Switch** (after the 3DS): a homebrew Switch build from your own ROM.
 
 These are **planned or in progress, not finished**.
 
