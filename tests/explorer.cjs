@@ -10,7 +10,10 @@ function element() {
     insertAdjacentHTML(_, html) { this.innerHTML += html; },
     appendChild() {}, classList: {toggle() { return true; }},
     setAttribute(key, value) { this.attributes[key] = value; },
-    showModal() { this.open = true; }, close() { this.open = false; }
+    getAttribute(key) { return this.attributes[key] ?? null; }, removeAttribute(key) { delete this.attributes[key]; },
+    showModal() { this.open = true; }, close() { this.open = false; },
+    // the theme toggle looks up its icon and label inside its button
+    querySelector() { return element(); }
   };
 }
 function node(id) { if (!nodes.has(id)) nodes.set(id, element()); return nodes.get(id); }
@@ -27,10 +30,10 @@ class IntersectionObserver {
   observe(target) { assert.equal(target, node("#scroll-sentinel")); }
 }
 const context = {
-  document: {querySelector: node, querySelectorAll: () => buttons, createElement: element},
+  document: {querySelector: node, querySelectorAll: () => buttons, createElement: element, documentElement: element(), cookie: ""},
   window: {IntersectionObserver}, IntersectionObserver,
   fetch: async () => ({ok: true, json: async () => data}),
-  location: {hash: "", pathname: "/functions.html", search: ""}, history: {replaceState() {}},
+  location: {hash: "", pathname: "/docs/functions.html", search: "", hostname: "localhost"}, localStorage: {getItem() { return null; }, setItem() {}, removeItem() {}}, history: {replaceState() {}},
   console, encodeURIComponent, decodeURIComponent, Intl
 };
 vm.runInNewContext(fs.readFileSync(path.join(root, "assets/site.js"), "utf8"), context);
@@ -84,7 +87,7 @@ setImmediate(() => {
   assert.equal(shown().length, 0); assert.equal(node("#load-more").hidden, true);
   assert(node("#function-rows").innerHTML.includes('colspan="5"'));
   setFilter("#function-search", "", "input");
-  assert(fs.readFileSync(path.join(root, "_site/functions.html"), "utf8").includes("<option>described</option>"));
+  assert(fs.readFileSync(path.join(root, "_site/docs/functions.html"), "utf8").includes("<option>described</option>"));
   for (const classification of new Set(data.map(row => row.status))) {
     setFilter("#status-filter", classification);
     const expectedCount = data.filter(row => row.status === classification).length;

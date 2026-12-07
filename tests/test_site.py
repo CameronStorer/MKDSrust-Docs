@@ -41,10 +41,18 @@ class SiteTests(unittest.TestCase):
         manifest = json.loads((ROOT / 'content/manifest.json').read_text(encoding='utf-8'))
         paths = [p['path'] for p in manifest['documents']]
         self.assertEqual(len(paths), len(set(paths)))
-        home = (build.OUT / 'index.html').read_text(encoding='utf-8')
+        home = (build.DOCS / 'index.html').read_text(encoding='utf-8')
         for entry in ('modders', 'pipeline', 'start', 'status', 'glossary', 'faq', 'developer-tools'):
             self.assertIn(f'guides--{entry}.html', home)
-        pages = {p: Links(p.read_text(encoding='utf-8')) for p in build.OUT.glob('*.html')}
+        out = build.OUT.resolve()
+        pages = {p.resolve(): Links(p.read_text(encoding='utf-8')) for p in build.OUT.rglob('*.html')}
+
+        def target_of(page, target):
+            # root-relative links (/docs/...) and directory links (/download/) as a web server resolves them
+            dest = (out / target.lstrip('/')) if target.startswith('/') else (page.parent / target if target else page)
+            dest = dest.resolve()
+            return dest / 'index.html' if dest.is_dir() else dest
+
         for path in sorted(pages):
             parsed = pages[path]
             self.assertEqual(len(parsed.ids), len(set(parsed.ids)), path.name)
@@ -52,14 +60,35 @@ class SiteTests(unittest.TestCase):
                 if '://' in href or href.startswith('mailto:'):
                     continue
                 target, _, fragment = href.partition('#')
-                dest = path.parent / target if target else path
-                self.assertTrue(dest.is_file(), (path.name, href))
+                dest = target_of(path, target)
+                self.assertTrue(dest.is_file(), (str(path.relative_to(out)), href))
                 if fragment:
                     ids = pages[dest].ids
                     self.assertIn(fragment, ids, (path.name, href))
-        historical = (build.OUT / 'docs--native_build_status.html').read_text(encoding='utf-8')
+        historical = (build.DOCS / 'docs--native_build_status.html').read_text(encoding='utf-8')
         self.assertIn('Historical research snapshot', historical)
         self.assertIn('guides--status.html', historical)
+
+    def test_site_pages_docs_route_and_old_urls(self):
+        for rel in ('index.html', 'download/index.html', 'mods/index.html', 'policy/index.html', '404.html', 'docs/index.html', 'docs/functions.html', 'sitemap.xml', 'robots.txt'):
+            self.assertTrue((build.OUT / rel).is_file(), rel)
+        # an old docs.mkdsrust.com page name at the root forwards to /docs/
+        old = (build.OUT / 'guides--status.html').read_text(encoding='utf-8')
+        self.assertIn('url=/docs/guides--status.html', old)
+        self.assertIn('/docs/guides--faq.html', (build.OUT / 'sitemap.xml').read_text(encoding='utf-8'))
+        self.assertIn('Built-in mods', (build.OUT / 'mods/index.html').read_text(encoding='utf-8'))
+
+    def test_mod_index_is_validated(self):
+        good = {'id': 'lan', 'tier': 'official', 'path': 'Mods/lan', 'name': 'LAN', 'version': '1.0.0', 'license': 'GPL-3.0-or-later',
+                'category': 'Multiplayer', 'summary': 'Play.', 'description': 'More.', 'authors': ['MKDSrust'], 'features': ['lan']}
+        bad_path = dict(good, id='x', path='../../evil')
+        bad_tier = dict(good, id='y', path='Mods/y', tier='other')
+        script = dict(good, id='z', path='Mods/z', name='<script>')
+        mods = build.pages.parse_index({'format': 1, 'mods': [good, bad_path, bad_tier, script]})
+        self.assertEqual([m['id'] for m in mods], ['lan', 'z'])
+        page = build.pages.mods((mods, True))
+        self.assertNotIn('<script>', page.split('</head>', 1)[1])
+        self.assertIn('&lt;script&gt;', page)
 
     def test_sync_retains_history_and_does_not_write_source(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as temp:

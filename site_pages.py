@@ -1,0 +1,233 @@
+"""The mkdsrust.com pages around the documentation: home, download, built-in mods, rules, 404.
+
+Everything is static. Links are root-relative: the site is served from the domain root, the documentation from
+/docs/. The mod list comes from Mods/index.json in the MKDSrust repository at build time (the Pages workflow also
+rebuilds daily, so new mods show up without a docs commit).
+"""
+from pathlib import Path
+import hashlib
+import html
+import json
+import re
+import urllib.request
+
+ROOT = Path(__file__).resolve().parent
+REPO_URL = 'https://github.com/CameronStorer/MKDSrust'
+RELEASES_URL = f'{REPO_URL}/releases'
+WINDOWS_ZIP_URL = f'{REPO_URL}/releases/latest/download/MKDSrust-windows-x64.zip'
+LINUX_TAR_URL = f'{REPO_URL}/releases/latest/download/MKDSrust-linux-x64.tar.gz'
+MODS_INDEX_URL = 'https://raw.githubusercontent.com/CameronStorer/MKDSrust/main/Mods/index.json'
+SITE_URL = 'https://mkdsrust.com'
+ASSETS = ('style.css', 'theme.css', 'pages.css', 'site.js')
+
+
+def asset_versions():
+    return {name: hashlib.sha256((ROOT / 'assets' / name).read_bytes()).hexdigest()[:10] for name in ASSETS}
+
+
+def head(title, description, path):
+    v = asset_versions()
+    full = f'{title} · MKDSrust' if title else 'MKDSrust: Mario Kart DS, running natively on PC'
+    return f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(full)}</title><meta name="description" content="{html.escape(description)}">
+<link rel="canonical" href="{SITE_URL}{path}">
+<meta property="og:title" content="{html.escape(full)}"><meta property="og:description" content="{html.escape(description)}">
+<meta property="og:type" content="website"><meta property="og:url" content="{SITE_URL}{path}"><meta property="og:image" content="{SITE_URL}/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/icon.png">
+<script>try{{var m=document.cookie.match(/(?:^|; )theme=(light|dark|system)/),t=m?m[1]:localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script><link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/assets/style.css?v={v['style.css']}"><link rel="stylesheet" href="/assets/theme.css?v={v['theme.css']}"><link rel="stylesheet" href="/assets/pages.css?v={v['pages.css']}"><script src="/assets/site.js?v={v['site.js']}" defer></script></head>'''
+
+
+NAV = (('/download/', 'Download', 'download'), ('/mods/', 'Mods', 'mods'), ('/docs/', 'Docs', 'docs'))
+
+
+def header(active, menu_label=None):
+    nav = ''.join(f'<a href="{href}"{" aria-current=\"page\"" if key == active else ""}>{label}</a>' for href, label, key in NAV)
+    nav += f'<a href="{REPO_URL}">GitHub</a>'
+    menu = (f'<button id="menu-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="{menu_label}" title="{menu_label}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>'
+            if menu_label else '')
+    return f'''<body><a class="skip" href="#main">Skip to content</a>
+<header><div class="header-inner"><a class="brand" href="/" aria-label="MKDSrust home"><img src="/assets/icon.png" width="30" height="30" alt=""><span class="wordmark">MKDS<span>rust</span></span></a>
+<nav aria-label="Primary">{nav}</nav>
+<div class="header-actions"><button id="theme-toggle" type="button" aria-label="Colour theme"><span class="tt-icon" aria-hidden="true"></span><span class="tt-label">System</span></button>
+<a class="header-download" href="/download/">Download</a></div>{menu}</div></header>'''
+
+
+def footer():
+    return f'''<footer class="site-footer"><div class="footer-inner"><div><a class="brand" href="/"><img src="/assets/icon.png" width="26" height="26" alt=""><span class="wordmark">MKDS<span>rust</span></span></a><p>A fan-made native PC port of Mario Kart DS, built from your own cartridge.</p></div><div><p class="eyebrow">Project</p><a href="/download/">Download</a><a href="/mods/">Built-in mods</a><a href="{REPO_URL}">Source on GitHub</a><a href="/policy/">Rules and takedowns</a></div><div><p class="eyebrow">Documentation</p><a href="/docs/">Overview</a><a href="/docs/guides--status.html">Project status</a><a href="/docs/guides--faq.html">FAQ</a><a href="/docs/functions.html">Function explorer</a></div></div><div class="footer-notices">Independent research by Cameron Storer.
+<br>Not affiliated with or endorsed by Nintendo. No ROMs or extracted game files are hosted here. Mario Kart is a trademark of Nintendo.
+<p>Code <a href="{REPO_URL}/blob/main/LICENSE">GPL-3.0</a>, docs <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p></div></footer></body></html>'''
+
+
+def page(title, description, path, active, body):
+    """A site page: the shared header, the body and the footer."""
+    return head(title, description, path) + header(active) + f'<main id="main" class="site-main">{body}</main>' + footer()
+
+
+DOWNLOAD_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+FACTS = [
+    ('Native', 'Mario Kart DS rebuilt as a Windows and Linux program written in Rust. No CPU emulator runs while you play.'),
+    ('From your cartridge', 'MKDSrust builds the game on your computer from your own dump, asked for once. Nothing from Nintendo is downloaded or shared.'),
+    ('Nothing to set up', 'No Visual Studio, Rust or system packages. The first start builds the game with a precompiled runtime, then opens it.'),
+    ('Everything in F10', 'Press F10 in the game for settings, saves and the built-in mods: widescreen, split screen, local network and online play. Vanilla by default.'),
+    ('Light on your PC', 'Since 2.0.2 the DS work behind each frame takes well under half the time it did in 2.0.0, frame for frame the same game. That matters most for four-player split screen and older machines.'),
+    ('Open source', 'Code under GPL-3.0, docs under CC BY-SA 4.0. MKDSrust can write the generated Rust for your copy of the game, with real names.'),
+]
+
+STATUS = [
+    ('Recompilation', 'Done', 'All 12,736 functions run natively. Accuracy mode matches the DS frame for frame.'),
+    ('Decompilation', 'Done', "99.5% of the game's functions are named and typed (wireless and ARM7 code excluded)."),
+    ('PC release', 'Released', 'One program for Windows, Linux and the Steam Deck: widescreen, split screen for up to four players (experimental), local network play and online play through WiiLink WFC.'),
+    ('Android', 'In progress', 'Built on your PC from your dump and copied to your phone.'),
+    ('Speed and readable Rust', 'In progress', "Removing the simulated DS from the game's code step by step: first where it costs speed, then where plain Rust makes modding easier."),
+    ('Toolbox', 'Paused', 'A visual editor for characters, karts and tracks. On hold while the above comes first.'),
+]
+
+STEPS = [
+    ('Download', 'Get MKDSrust and extract it anywhere.'),
+    ('Pick your dump', 'Open MKDSrust and choose your Mario Kart DS (USA) dump. It is the only time you are asked.'),
+    ('Build, then play', 'The first build takes several minutes, then the game opens. After that it opens straight away.'),
+]
+
+
+def rows(items):
+    return ''.join(f'<div class="row"><dt>{html.escape(a)}</dt><dd>{html.escape(b)}</dd></div>' for a, b in items)
+
+
+def home():
+    status = ''.join(f'<div class="row"><dt>{html.escape(p)} <span class="state">{html.escape(s)}</span></dt><dd>{html.escape(b)}</dd></div>' for p, s, b in STATUS)
+    steps = ''.join(f'<li><span class="step-number" aria-hidden="true">{i}</span><div><p class="step-title">{html.escape(t)}</p><p class="muted">{html.escape(b)}</p></div></li>' for i, (t, b) in enumerate(STEPS, 1))
+    body = f'''<section class="hero"><p class="eyebrow">Fan-made port · Windows, Linux and Steam Deck</p>
+<h1 class="display">Mario Kart DS, running <span class="flagline">natively</span> on&nbsp;PC.</h1>
+<p class="lead">A native port, built on your own computer from your own cartridge dump, in widescreen and with multiplayer and mods built in. Free and open source.</p>
+<div class="hero-actions"><a class="button" href="{WINDOWS_ZIP_URL}">{DOWNLOAD_ICON}Download for Windows</a><a class="button secondary" href="{LINUX_TAR_URL}">{DOWNLOAD_ICON}Download for Linux</a><a class="text-link" href="{RELEASES_URL}">Release notes</a></div></section>
+<figure class="shot"><img src="/assets/widescreen-race.jpg" width="1280" height="720" alt="Mario Kart DS running natively on PC in 16:9 widescreen: Figure-8 Circuit with the track map overlay"><figcaption class="caption">The Widescreen mod's Combined layout, from a build of the author's own cartridge. MKDSrust ships no game data.</figcaption></figure>
+<section class="split"><h2>What it is</h2><dl class="rows">{rows(FACTS)}</dl></section>
+<section class="split"><h2>Where it stands</h2><dl class="rows">{status}</dl></section>
+<section class="split"><h2>How it works</h2><div><ol class="steps">{steps}</ol>
+<p class="muted small">You need your own dump of Mario Kart DS, USA version (AMCE). We don't host or link to ROMs. <a href="/download/">Full requirements</a>. Also on <a href="https://recomplauncher.com/game/mkdsrust">RecompLauncher</a>.</p></div></section>
+<section class="split"><h2>Learn more</h2><div class="feature-grid">
+<a class="feature" href="/mods/"><span class="feature-number">MODS</span><h3>Built-in mods</h3><p>Widescreen, split screen, camera, local network and online play ship inside the game. Switch them on in F10.</p></a>
+<a class="feature" href="/docs/"><span class="feature-number">DOCS</span><h3>Documentation</h3><p>How the port works, project status, the FAQ and the function explorer.</p></a>
+<a class="feature" href="{REPO_URL}"><span class="feature-number">GITHUB</span><h3>Source and issues</h3><p>The source, releases and issue tracker. Bug reports and pull requests welcome.</p></a>
+</div></section>'''
+    return page('', 'Play Mario Kart DS natively on Windows, Linux and the Steam Deck, built from your own cartridge: widescreen, split screen, local and online play. Free and open source.', '/', '', body)
+
+
+def download():
+    builds = [
+        ('Windows', 'Windows 10/11, x64. Extract the zip and open MKDSrust.exe. No Visual Studio or Rust install needed.', 'MKDSrust-windows-x64.zip', WINDOWS_ZIP_URL, 'Download for Windows'),
+        ('Linux and Steam Deck', 'x86_64, glibc 2.31 or newer (Ubuntu 20.04+, Debian 11+, Fedora 32+, SteamOS). Extract the archive and run ./MKDSrust. No packages to install.', 'MKDSrust-linux-x64.tar.gz', LINUX_TAR_URL, 'Download for Linux'),
+    ]
+    items = ''.join(f'<li><div><p class="build-name">{n}</p><p class="muted">{d}</p><p class="mono small muted">{f} · <a href="{RELEASES_URL}">all releases and notes</a></p></div><a class="button" href="{u}">{DOWNLOAD_ICON}{b}</a></li>' for n, d, f, u, b in builds)
+    items += f'<li><div><p class="build-name">Android</p><p class="muted">In progress: built on your PC from your own dump, then copied to your phone. Not released yet.</p></div><a class="button secondary" href="/docs/guides--status.html">Project status</a></li>'
+    items += f'<li><div><p class="build-name">Source</p><p class="muted">Code, issues and build instructions for advanced users. GPL-3.0-or-later.</p><p class="mono small muted"><a href="/docs/">documentation</a></p></div><a class="button secondary" href="{REPO_URL}">Open on GitHub</a></li>'
+    body = f'''<div class="page-head"><h1 class="display">Download</h1>
+<p class="lead">MKDSrust builds the game on your computer from your own Mario Kart DS (USA) dump, then opens it. It contains no Nintendo files.</p></div>
+<section aria-labelledby="builds"><h2 id="builds" class="eyebrow">Builds</h2><ul class="builds">{items}</ul></section>
+<div class="two-col"><section><h2>What you need</h2><ul class="ruled">
+<li>Your own dump of Mario Kart DS, USA version (game code AMCE).</li>
+<li>An internet connection for the first build. It downloads a precompiled runtime and a private Rust toolchain.</li>
+<li>A few GB of free disk space and some minutes for the first build. MKDSrust keeps a copy of your dump to rebuild after updates, so you are never asked again.</li></ul></section>
+<section><h2>What we don't do</h2><ul class="ruled">
+<li>We don't host, link to or help you find ROMs. Dump your own cartridge.</li>
+<li>We don't distribute the built game or extracted files. Don't share yours either. See the <a href="/policy/">rules</a>.</li></ul></section></div>
+<p class="muted small">If SmartScreen or an antivirus warns about MKDSrust, see <a href="{REPO_URL}/blob/main/docs/ANTIVIRUS.md">antivirus warnings</a>: MKDSrust is not code-signed. <code>SHA256SUMS.txt</code> on the release page lets you check your download.</p>'''
+    return page('Download', 'Download MKDSrust for Windows, Linux and the Steam Deck. It builds Mario Kart DS natively from your own cartridge dump.', '/download/', 'download', body)
+
+
+ID = re.compile(r'^[a-z0-9-]{1,40}$')
+
+
+def parse_index(data):
+    """Well-formed entries only, whose path matches their tier (as the old site checked)."""
+    if not isinstance(data, dict) or data.get('format') != 1 or not isinstance(data.get('mods'), list):
+        return []
+    out = []
+    for m in data['mods']:
+        if not isinstance(m, dict) or m.get('tier') not in ('official', 'community') or not ID.match(str(m.get('id', ''))):
+            continue
+        path = f"Mods/{m['id']}" if m['tier'] == 'official' else f"Mods/community/{m['id']}"
+        text_ok = all(isinstance(m.get(k), str) and 0 < len(m[k]) <= 300 for k in ('name', 'version', 'license', 'category', 'summary'))
+        lists_ok = isinstance(m.get('authors'), list) and m['authors'] and all(isinstance(a, str) for a in m['authors'])
+        if m.get('path') != path or not text_ok or not lists_ok or not isinstance(m.get('description'), str) or len(m['description']) > 5000:
+            continue
+        out.append(m)
+    return out
+
+
+def load_mods():
+    try:
+        with urllib.request.urlopen(MODS_INDEX_URL, timeout=20) as r:
+            return parse_index(json.loads(r.read().decode('utf-8'))), True
+    except Exception:
+        return [], False
+
+
+def mods(catalog=None):
+    found, ok = catalog if catalog is not None else load_mods()
+    cards = []
+    for m in found:
+        paragraphs = ''.join(f'<p>{html.escape(p)}</p>' for p in m['description'].split('\n\n') if p.strip())
+        tier = 'Official' if m['tier'] == 'official' else 'Community'
+        cards.append(f'''<article class="mod" id="{m['id']}"><div class="mod-head"><h2>{html.escape(m['name'])}</h2><span class="state">{tier} · {html.escape(m['category'])} · {html.escape(m['version'])}</span></div>
+<p class="lead-small">{html.escape(m['summary'])}</p><details><summary>More about it</summary>{paragraphs}</details>
+<p class="mono small muted">By {html.escape(', '.join(m['authors']))} · {html.escape(m['license'])} · <a href="{REPO_URL}/tree/main/{m['path']}">source and readme</a></p></article>''')
+    if not cards:
+        cards.append(f'<p class="notice">The mod list could not be loaded when this page was built. See <a href="{REPO_URL}/tree/main/Mods">the Mods folder on GitHub</a>.</p>' if not ok else '<p class="muted">No mods listed yet.</p>')
+    body = f'''<div class="page-head"><h1 class="display">Built-in mods</h1>
+<p class="lead">These ship inside MKDSrust. The game starts vanilla, exactly like the DS: switch mods on in the game's <strong>F10</strong> menu (Mods tab), and they apply the next time you start the game. No rebuild.</p></div>
+<div class="mods">{''.join(cards)}</div>
+<p class="muted small">Mods live in the repository's <a href="{REPO_URL}/tree/main/Mods">Mods folder</a>. Community mods arrive through pull requests: <a href="{REPO_URL}/blob/main/Mods/README.md">how to submit one</a>.</p>'''
+    return page('Built-in mods', 'The mods built into MKDSrust: widescreen, split screen, camera, local network play and online play through WiiLink WFC.', '/mods/', 'mods', body)
+
+
+def policy():
+    body = f'''<div class="page-head"><h1 class="display">Rules and takedowns</h1>
+<p class="lead">MKDSrust is a fan project. It is not affiliated with or endorsed by Nintendo.</p></div>
+<article class="prose">
+<h2>Your copy stays yours</h2>
+<p>You must own the game and make your own lawful dump. MKDSrust supplies tools and original research metadata, with no Nintendo code, ROM or game assets. Generated source, extracted files and built games are personal-use outputs: do not share them.</p>
+<h2>Not allowed here or in the repository</h2>
+<ul><li>Game ROMs, save files or files extracted from the game, whole or modified. Mods change game files only through patches applied to each player's own copy.</li>
+<li>Links to ROM download sites.</li><li>Other people's work without permission, or anything that tries to harm players.</li></ul>
+<h2>Mods</h2>
+<p>Built-in mods are reviewed in the <a href="{REPO_URL}/tree/main/Mods">repository</a>; community mods arrive through pull requests and follow the same rules.</p>
+<h2>Takedowns and reports</h2>
+<p>Rights holders and players can report anything that breaks these rules by <a href="{REPO_URL}/issues/new">opening an issue</a>. Reported material is reviewed and removed if it breaks the rules.</p>
+</article>'''
+    return page('Rules and takedowns', 'What MKDSrust hosts, what it never hosts, and how to report a problem.', '/policy/', '', body)
+
+
+def not_found():
+    body = '''<div class="page-head"><h1 class="display">Page not found</h1>
+<p class="lead">That page does not exist (any more). The documentation moved to <a href="/docs/">/docs/</a>.</p>
+<div class="hero-actions"><a class="button" href="/">Home</a><a class="button secondary" href="/docs/">Documentation</a></div></div>'''
+    return page('Page not found', 'Page not found.', '/404.html', '', body)
+
+
+def redirect(target):
+    """A small page for an old documentation URL (docs used to live at the root of docs.mkdsrust.com)."""
+    t = html.escape(target)
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved · MKDSrust</title>
+<link rel="canonical" href="{SITE_URL}{t}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={t}">
+<script>location.replace("{t}" + location.hash)</script></head><body><p>This page moved to <a href="{t}">{t}</a>.</p></body></html>'''
+
+
+def write_site(out, doc_pages, catalog=None):
+    """Writes the site pages into `out`; `doc_pages` are the documentation file names (for redirects and the sitemap)."""
+    for rel, text in (('index.html', home()), ('download/index.html', download()), ('mods/index.html', mods(catalog)),
+                      ('policy/index.html', policy()), ('404.html', not_found())):
+        p = out / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding='utf-8')
+    # old docs.mkdsrust.com/<page>.html links, should that name point at this site
+    for name in doc_pages:
+        if name != 'index.html':
+            (out / name).write_text(redirect(f'/docs/{name}'), encoding='utf-8')
+    urls = ['/', '/download/', '/mods/', '/policy/', '/docs/'] + [f'/docs/{n}' for n in sorted(doc_pages) if n != 'index.html']
+    (out / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                     + ''.join(f'  <url><loc>{SITE_URL}{u}</loc></url>\n' for u in urls) + '</urlset>\n', encoding='utf-8')
+    (out / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n', encoding='utf-8')

@@ -2,6 +2,9 @@ name: Publish documentation
 on:
   push:
     branches: [main]
+  # daily: the mods page is built from Mods/index.json in the MKDSrust repository
+  schedule:
+    - cron: '17 5 * * *'
   workflow_dispatch:
 permissions:
   contents: read

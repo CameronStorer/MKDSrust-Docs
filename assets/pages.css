@@ -1,0 +1,49 @@
+/* The pages around the documentation (home, download, mods, rules). Tokens come from style.css. */
+.site-main{max-width:1120px;margin:auto;padding:56px 24px 72px}
+.site-main section,.site-main .page-head{margin-bottom:56px}
+.display{font-size:clamp(2.6rem,6vw,4.6rem);line-height:1.02;letter-spacing:-.02em;margin:.2em 0 .3em}
+.flagline{color:var(--flag)}
+.hero .lead,.page-head .lead{max-width:640px;font-size:1.15rem}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:24px}
+.button{display:inline-flex;align-items:center;gap:8px}
+.button.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+.button.secondary:hover{border-color:var(--ink)}
+.shot{margin:0 0 56px}
+.shot img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block}
+.shot figcaption{margin-top:8px}
+.split{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px;border-top:1px solid var(--line);padding-top:28px}
+.split h2{margin:0;font-size:1.8rem}
+.rows{margin:0}
+.rows .row{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:4px 28px;padding:16px 0;border-bottom:1px solid var(--line)}
+.rows .row:first-child{padding-top:2px}
+.rows dt{font-weight:600}
+.rows dd{margin:0;color:var(--muted);max-width:640px}
+.state{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.75rem;font-weight:400;color:var(--muted);margin-left:4px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.step-number{display:block;font-size:2.6rem;font-weight:700;line-height:1}
+.step-title{font-weight:600;margin:10px 0 4px}
+.small{font-size:.88rem}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.builds{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+.builds li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px 24px;padding:22px 0;border-bottom:1px solid var(--line)}
+.builds p{margin:4px 0}
+.build-name{font-size:1.5rem;font-weight:700}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-bottom:32px}
+.ruled{list-style:none;padding:0}
+.ruled li{border-left:2px solid var(--line);padding-left:14px;margin:12px 0}
+.mods{display:grid;gap:0;border-top:1px solid var(--line);margin-bottom:32px}
+.mod{padding:24px 0;border-bottom:1px solid var(--line)}
+.mod-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.mod h2{margin:0;font-size:1.5rem}
+.lead-small{font-size:1.05rem;margin:8px 0}
+.mod details{margin:6px 0 10px}
+.mod summary{cursor:pointer;color:var(--action);font-weight:600}
+.mod details p{color:var(--muted);max-width:720px}
+@media(max-width:760px){
+  .site-main{padding:36px 18px 56px}
+  .split{grid-template-columns:1fr;gap:16px}
+  .rows .row{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .builds li{grid-template-columns:1fr}
+  .two-col{grid-template-columns:1fr}
+}

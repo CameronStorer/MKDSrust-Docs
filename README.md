@@ -9,6 +9,10 @@ Public documentation for MKDSrust, Cameron Storer's MKDS static recompilation an
 
 [Site](https://docs.mkdsrust.com/) · [Current status](content/guides/status.md) · [FAQ](content/guides/faq.md) · [Glossary](content/guides/glossary.md)
 
+## Site structure
+
+This repository builds all of **mkdsrust.com** (GitHub Pages): the site pages at the root (`/`, `/download/`, `/mods/`, `/policy/`, `404.html`, from `site_pages.py`) and the documentation under **`/docs/`** (from `content/` via `build.py`). Links are root-relative. Old documentation page names at the root (`/guides--status.html`, as on the former docs.mkdsrust.com) forward to `/docs/`. The mods page is built from `Mods/index.json` in the MKDSrust repository; the Pages workflow also runs daily so it stays current.
+
 ## Content structure
 
 `content/guides/` contains the maintained audience guides. The first line is the Markdown title; the second line is an HTML comment naming the sidebar group (`Start here`, `Modders`, `Researchers`, or `For everyone`). Keep these two lines when editing. Sync discovers these guides without overwriting their prose; their modified dates come from the guide files.

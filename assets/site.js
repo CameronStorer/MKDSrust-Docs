@@ -1,6 +1,6 @@
 "use strict";
 const menu = document.querySelector("#menu-toggle");
-menu.addEventListener("click", () => {
+if (menu) menu.addEventListener("click", () => {
   const open = document.querySelector("#sidebar").classList.toggle("open");
   menu.setAttribute("aria-expanded", String(open));
 });
@@ -93,7 +93,7 @@ if (document.querySelector("#function-search")) {
   document.querySelector("#close-detail").addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => history.replaceState(null, "", location.pathname + location.search));
   dialog.addEventListener("click", e => { if (e.target === dialog) { const b = dialog.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dialog.close(); }});
-  fetch("assets/functions.json").then(r => { if (!r.ok) throw Error("Inventory could not be loaded"); return r.json(); }).then(data => {
+  fetch("/assets/functions.json").then(r => { if (!r.ok) throw Error("Inventory could not be loaded"); return r.json(); }).then(data => {
     records = data.map((r, index) => ({...r, index, search: Object.values(r).join(" ").toLowerCase()}));
     [...new Set(records.map(r => r.area).filter(Boolean))].sort().forEach(a => { const o = document.createElement("option"); o.value = a; o.textContent = a; area.appendChild(o); });
     filter();
