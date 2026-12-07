@@ -55,7 +55,7 @@ def header(active, menu_label=None):
 
 
 def footer():
-    return f'''<footer class="site-footer"><div class="footer-inner"><div><a class="brand" href="/"><img src="/assets/icon.png" width="26" height="26" alt=""><span class="wordmark">MKDS<span>rust</span></span></a><p>A fan-made native PC port of Mario Kart DS, built from your own cartridge.</p></div><div><p class="eyebrow">Project</p><a href="/download/">Download</a><a href="/mods/">Built-in mods</a><a href="{REPO_URL}">Source on GitHub</a><a href="/policy/">Rules and takedowns</a></div><div><p class="eyebrow">Documentation</p><a href="/docs/">Overview</a><a href="/docs/guides--status.html">Project status</a><a href="/docs/guides--faq.html">FAQ</a><a href="/docs/functions.html">Function explorer</a></div></div><div class="footer-notices">Independent research by Cameron Storer.
+    return f'''<footer class="site-footer"><div class="speedline" aria-hidden="true"></div><div class="footer-inner"><div><a class="brand" href="/"><img src="/assets/icon.png" width="26" height="26" alt=""><span class="wordmark">MKDS<span>rust</span></span></a><p>A fan-made native PC port of Mario Kart DS, built from your own cartridge.</p></div><div><p class="eyebrow">Project</p><a href="/download/">Download</a><a href="/mods/">Built-in mods</a><a href="{REPO_URL}">Source on GitHub</a><a href="/policy/">Rules and takedowns</a></div><div><p class="eyebrow">Documentation</p><a href="/docs/">Overview</a><a href="/docs/guides--status.html">Project status</a><a href="/docs/guides--faq.html">FAQ</a><a href="/docs/functions.html">Function explorer</a></div></div><div class="footer-notices">Independent research by Cameron Storer.
 <br>Not affiliated with or endorsed by Nintendo. No ROMs or extracted game files are hosted here. Mario Kart is a trademark of Nintendo.
 <p>Code <a href="{REPO_URL}/blob/main/LICENSE">GPL-3.0</a>, docs <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p></div></footer></body></html>'''
 
@@ -96,23 +96,36 @@ def rows(items):
     return ''.join(f'<div class="row"><dt>{html.escape(a)}</dt><dd>{html.escape(b)}</dd></div>' for a, b in items)
 
 
+STATE_CLASS = {'Done': 'state-done', 'Released': 'state-live', 'In progress': 'state-wip'}
+
+# After the download, in order of importance (the "Start here" panel).
+MORE = [
+    ('02', 'Built-in mods', 'Widescreen, split screen, camera, local network and online play ship inside the game. Switch them on in F10.', '/mods/', 'See the mods'),
+    ('03', 'Docs', 'How the port works, project status, the FAQ and the function explorer.', '/docs/', 'Read the docs'),
+    ('04', 'GitHub', 'The source, releases and issue tracker. Bug reports and pull requests welcome.', REPO_URL, 'Source on GitHub'),
+]
+
+
 def home():
-    status = ''.join(f'<div class="row"><dt>{html.escape(p)} <span class="state">{html.escape(s)}</span></dt><dd>{html.escape(b)}</dd></div>' for p, s, b in STATUS)
-    steps = ''.join(f'<li><span class="step-number" aria-hidden="true">{i}</span><div><p class="step-title">{html.escape(t)}</p><p class="muted">{html.escape(b)}</p></div></li>' for i, (t, b) in enumerate(STEPS, 1))
-    body = f'''<section class="hero"><p class="eyebrow">Fan-made port · Windows, Linux and Steam Deck</p>
-<h1 class="display">Mario Kart DS, running <span class="flagline">natively</span> on&nbsp;PC.</h1>
+    e = html.escape
+    facts = ''.join(f'<div class="panel fact"><dt><span class="dot{" flag" if i % 2 else ""}" aria-hidden="true"></span>{e(t)}</dt><dd>{e(b)}</dd></div>' for i, (t, b) in enumerate(FACTS))
+    status = ''.join(f'<div class="row"><dt>{e(p)} <span class="state {STATE_CLASS.get(st, "")}">{e(st)}</span></dt><dd>{e(b)}</dd></div>' for p, st, b in STATUS)
+    steps = ''.join(f'<li><span class="step-number" aria-hidden="true">{i}</span><div><p class="step-title">{e(t)}</p><p class="muted">{e(b)}</p></div></li>' for i, (t, b) in enumerate(STEPS, 1))
+    more = ''.join(f'<li><span class="more-n">{n}</span><div><h2>{e(t)}</h2><p class="muted">{e(b)}</p><p><a class="arrow-link" href="{h}">{e(c)} <span aria-hidden="true">&rarr;</span></a></p></div></li>' for n, t, b, h, c in MORE)
+    body = f'''<section class="hero"><p class="eyebrow"><span class="dot" aria-hidden="true"></span>Fan-made port · Windows · Linux · Steam Deck</p>
+<h1 class="display hero-title">Mario Kart DS, running <span class="flagline">natively</span> on&nbsp;PC.</h1>
 <p class="lead">A native port, built on your own computer from your own cartridge dump, in widescreen and with multiplayer and mods built in. Free and open source.</p>
-<div class="hero-actions"><a class="button" href="{WINDOWS_ZIP_URL}">{DOWNLOAD_ICON}Download for Windows</a><a class="button secondary" href="{LINUX_TAR_URL}">{DOWNLOAD_ICON}Download for Linux</a><a class="text-link" href="{RELEASES_URL}">Release notes</a></div></section>
+<div class="hero-actions"><a class="button big" href="/download/">{DOWNLOAD_ICON}Download</a></div></section>
+<section aria-label="Start here" class="panel start">
+<div class="start-main"><p class="more-n">01</p><h2>Download</h2><p class="muted">MKDSrust for Windows 10/11, Linux and the Steam Deck. It asks for your dump once, builds the game and opens it, and keeps it up to date.</p>
+<div class="hero-actions"><a class="button big" href="{WINDOWS_ZIP_URL}">{DOWNLOAD_ICON}Windows</a><a class="button big" href="{LINUX_TAR_URL}">{DOWNLOAD_ICON}Linux</a><a class="text-link muted" href="{RELEASES_URL}">Release notes</a></div>
+<p class="files">windows-x64.zip · linux-x64.tar.gz · <a href="/download/">requirements</a></p></div>
+<ol class="start-more">{more}</ol></section>
 <figure class="shot"><img src="/assets/widescreen-race.jpg" width="1280" height="720" alt="Mario Kart DS running natively on PC in 16:9 widescreen: Figure-8 Circuit with the track map overlay"><figcaption class="caption">The Widescreen mod's Combined layout, from a build of the author's own cartridge. MKDSrust ships no game data.</figcaption></figure>
-<section class="split"><h2>What it is</h2><dl class="rows">{rows(FACTS)}</dl></section>
-<section class="split"><h2>Where it stands</h2><dl class="rows">{status}</dl></section>
-<section class="split"><h2>How it works</h2><div><ol class="steps">{steps}</ol>
-<p class="muted small">You need your own dump of Mario Kart DS, USA version (AMCE). We don't host or link to ROMs. <a href="/download/">Full requirements</a>. Also on <a href="https://recomplauncher.com/game/mkdsrust">RecompLauncher</a>.</p></div></section>
-<section class="split"><h2>Learn more</h2><div class="feature-grid">
-<a class="feature" href="/mods/"><span class="feature-number">MODS</span><h3>Built-in mods</h3><p>Widescreen, split screen, camera, local network and online play ship inside the game. Switch them on in F10.</p></a>
-<a class="feature" href="/docs/"><span class="feature-number">DOCS</span><h3>Documentation</h3><p>How the port works, project status, the FAQ and the function explorer.</p></a>
-<a class="feature" href="{REPO_URL}"><span class="feature-number">GITHUB</span><h3>Source and issues</h3><p>The source, releases and issue tracker. Bug reports and pull requests welcome.</p></a>
-</div></section>'''
+<section class="split" id="about"><h2>What it is</h2><dl class="facts">{facts}</dl></section>
+<section class="split" id="status"><h2>Where it stands</h2><dl class="rows">{status}</dl></section>
+<section class="split" id="how"><h2>How it works</h2><div><ol class="steps">{steps}</ol>
+<p class="muted small">You need your own dump of Mario Kart DS, USA version (AMCE). We don't host or link to ROMs. <a href="/download/">Full requirements</a>. Also on <a href="https://recomplauncher.com/game/mkdsrust">RecompLauncher</a>.</p></div></section>'''
     return page('', 'Play Mario Kart DS natively on Windows, Linux and the Steam Deck, built from your own cartridge: widescreen, split screen, local and online play. Free and open source.', '/', '', body)
 
 

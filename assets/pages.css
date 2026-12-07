@@ -47,3 +47,33 @@
   .builds li{grid-template-columns:1fr}
   .two-col{grid-template-columns:1fr}
 }
+
+/* footer: the red speed line over a raised band, as on the former mkdsrust.com */
+.site-footer{border-top:0;background:var(--soft);margin-top:40px}.speedline{height:4px;background:var(--action)}
+
+/* Home, in the former mkdsrust.com's layout: a "Start here" panel, fact cards, status pills, numbered steps. */
+.panel{border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.eyebrow .dot,.fact .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--action);margin-right:8px;vertical-align:middle}
+.fact .dot{width:10px;height:10px}.fact .dot.flag{background:var(--flag)}
+.hero-title{font-style:italic;font-size:clamp(3.2rem,8vw,5.6rem);max-width:64rem}
+.button.big{padding:13px 22px;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.start{display:grid;grid-template-columns:5fr 7fr;overflow:hidden;margin:56px 0}
+.start-main{background:var(--paper);border-right:1px solid var(--line);padding:40px}
+.start-main h2{font-size:clamp(2.2rem,4vw,3rem);margin:8px 0 12px}
+.more-n{font:12px 'IBM Plex Mono',monospace;color:var(--muted);margin:0}
+.files{font:12px 'IBM Plex Mono',monospace;color:var(--muted);margin-top:16px}
+.start-more{list-style:none;margin:0;padding:0}
+.start-more li{display:grid;grid-template-columns:2.5rem 1fr;gap:12px;padding:24px 40px;border-bottom:1px solid var(--line)}
+.start-more li:last-child{border-bottom:0}.start-more li .more-n{padding-top:6px}
+.start-more h2{font-size:1.6rem;margin:0 0 6px}.start-more p{margin:0 0 10px;font-size:14px;max-width:48ch}
+.arrow-link{font-weight:500;text-decoration:underline;text-decoration-color:var(--strong);text-underline-offset:4px}
+.arrow-link:hover{text-decoration-color:var(--green);color:var(--ink)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}
+.fact{padding:20px}.fact dt{font-weight:600}.fact dd{margin:6px 0 0;color:var(--muted);font-size:.95rem}
+.state{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:1px 9px;font:500 .7rem 'IBM Plex Mono',monospace;border:1px solid var(--strong);color:var(--muted);margin-left:6px;vertical-align:middle}
+.state::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.state-done{color:#4fd18b;border-color:color-mix(in srgb,#4fd18b 45%,transparent)}
+.state-live{color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,transparent)}
+.state-wip{color:var(--flag);border-color:color-mix(in srgb,var(--flag) 50%,transparent)}
+.step-number{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:var(--action);color:#fff;font:italic 800 1.9rem/1 Archivo,sans-serif;font-stretch:78%;margin-bottom:12px}
+@media(max-width:760px){.start{grid-template-columns:1fr}.start-main{border-right:0;border-bottom:1px solid var(--line);padding:24px}.start-more li{padding:20px 24px}.facts{grid-template-columns:1fr}.step-number{width:44px;height:44px;font-size:1.5rem}}
