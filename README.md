@@ -1,6 +1,5 @@
-![MKDSrust logo](assets/logo.svg)
-
-﻿# MKDSrust documentation
+<a href="https://mkdsrust.com"> <img src="assets/logo.svg"> </a>
+﻿<h1> MKDSrust documentation </h1>
 
 Public documentation for MKDSrust, Cameron Storer's MKDS static recompilation and native-game research. The site provides three routes from its home page:
 
