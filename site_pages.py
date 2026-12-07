@@ -148,21 +148,52 @@ def android_dialog():
 <p class="muted small"><a href="{ANDROID_GUIDE}">The full Android guide</a></p></dialog>'''
 
 
+# Platform marks, drawn simply in the page's colours (currentColor), 24-unit boxes.
+LOGOS = {
+    'windows': '<path d="M3 5.2 10.4 4.2v7.2H3zM11.4 4 21 2.7v8.7h-9.6zM3 12.5h7.4v7.3L3 18.8zM11.4 12.5H21v8.8L11.4 20z"/>',
+    'linux': '<path d="M12 2.5c-2.6 0-4 2.1-4 4.9 0 1.3.3 2.3-.5 3.6-1.3 2-2.9 4.3-2.9 6.6 0 .6.2 1.1.5 1.5-.9.4-1.6.9-1.3 1.6.4.9 2.5.6 4 1 1 .3 2 .3 2.5-.6h3.4c.5.9 1.5.9 2.5.6 1.5-.4 3.6-.1 4-1 .3-.7-.4-1.2-1.3-1.6.3-.4.5-.9.5-1.5 0-2.3-1.6-4.6-2.9-6.6-.8-1.3-.5-2.3-.5-3.6 0-2.8-1.4-4.9-4-4.9z"/><path fill="var(--soft)" d="M12 9.6c-1.9 0-3.4 3-3.4 6.2 0 2.1 1.3 3.4 3.4 3.4s3.4-1.3 3.4-3.4c0-3.2-1.5-6.2-3.4-6.2z"/><circle fill="var(--soft)" cx="10.5" cy="6.6" r="1"/><circle fill="var(--soft)" cx="13.5" cy="6.6" r="1"/><path fill="var(--flag)" d="M10.4 8.3h3.2L12 9.9z"/>',
+    'deck': '<circle cx="9.5" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="3.2"/><path d="M15.5 5.2a6.8 6.8 0 0 1 0 13.6z"/>',
+    'android': '<path d="M6.2 9.6a5.8 5.8 0 0 1 11.6 0zM7.4 4.1l1.3 2.2M16.6 4.1l-1.3 2.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle fill="var(--soft)" cx="9.4" cy="7.6" r=".8"/><circle fill="var(--soft)" cx="14.6" cy="7.6" r=".8"/><rect x="6.2" y="10.6" width="11.6" height="8" rx="1.6"/><rect x="3.4" y="10.6" width="2" height="6" rx="1"/><rect x="18.6" y="10.6" width="2" height="6" rx="1"/><rect x="8.3" y="17" width="2" height="4.6" rx="1"/><rect x="13.7" y="17" width="2" height="4.6" rx="1"/>',
+    'mac': '<path d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.9-.8-3.1-.8C6.8 7.5 5 8.9 5 12c0 2 .8 4.2 1.7 5.6.8 1.2 1.6 2.5 2.8 2.4 1.1 0 1.6-.7 2.9-.7s1.7.7 2.9.7c1.2 0 2-1.2 2.7-2.4.9-1.3 1.2-2.5 1.2-2.6 0 0-2.8-1.1-2.8-4.3zM14.2 5.6c.6-.8 1-1.8.9-2.9-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-.9 2.8 1 .1 2-.5 2.7-1.3z"/>',
+    'source': '<path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.4 4.5l-2.8 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+}
+
+
+def logo(name):
+    return f'<span class="platform-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor">{LOGOS[name]}</svg></span>'
+
+
 def download():
-    builds = [
-        ('Windows', 'Windows 10/11, x64. Extract the zip and open MKDSrust.exe. No Visual Studio or Rust install needed.', 'MKDSrust-windows-x64.zip', WINDOWS_ZIP_URL, 'Download for Windows'),
-        ('Linux', 'x86_64, glibc 2.31 or newer (Ubuntu 20.04+, Debian 11+, Fedora 32+). Extract the archive and run ./MKDSrust. No packages to install.', 'MKDSrust-linux-x64.tar.gz', LINUX_TAR_URL, 'Download for Linux'),
-        ('Steam Deck', 'The Linux download, which runs on SteamOS as it is. Set it up once in Desktop Mode, then play from Gaming Mode. <a href="#steam-deck">How</a>.', 'MKDSrust-linux-x64.tar.gz', LINUX_TAR_URL, 'Download for Steam Deck'),
+    def card(key, name, tag, text, file, action):
+        pill = f' <span class="state state-wip">{tag}</span>' if tag else ''
+        return f'<li class="platform panel">{logo(key)}<h3>{name}{pill}</h3><p class="muted">{text}</p><p class="mono small muted">{file}</p>{action}</li>'
+
+    cards = [
+        card('windows', 'Windows', '', 'Windows 10/11, x64. Extract the zip and open <code>MKDSrust.exe</code>.', 'MKDSrust-windows-x64.zip', f'<a class="button" href="{WINDOWS_ZIP_URL}">{DOWNLOAD_ICON}Download</a>'),
+        card('linux', 'Linux', '', 'x86_64, glibc 2.31+ (Ubuntu 20.04+, Debian 11+, Fedora 32+). Extract and run <code>./MKDSrust</code>.', 'MKDSrust-linux-x64.tar.gz', f'<a class="button" href="{LINUX_TAR_URL}">{DOWNLOAD_ICON}Download</a>'),
+        card('deck', 'Steam Deck', '', 'The Linux download runs on SteamOS as it is. Set up once in Desktop Mode, then play in Gaming Mode.', 'MKDSrust-linux-x64.tar.gz · <a href="#steam-deck">how</a>', f'<a class="button" href="{LINUX_TAR_URL}">{DOWNLOAD_ICON}Download</a>'),
     ]
-    items = ''.join(f'<li><div><p class="build-name">{n}</p><p class="muted">{d}</p><p class="mono small muted">{f} · <a href="{RELEASES_URL}">all releases and notes</a></p></div><a class="button" href="{u}">{DOWNLOAD_ICON}{b}</a></li>' for n, d, f, u, b in builds)
     if ANDROID_READY:
-        items += f'<li><div><p class="build-name">Android <span class="state state-wip">Experimental</span></p><p class="muted">Built on your Windows or Linux computer from your own dump, then put on your phone: touch controls, controllers, portrait or landscape.</p><p class="mono small muted">build-android.bat · build-android.sh · <a href="{ANDROID_GUIDE}">guide</a></p></div><button class="button" type="button" onclick="document.getElementById(&quot;android-dialog&quot;).showModal()">{DOWNLOAD_ICON}Build for Android</button></li>'
+        cards.append(card('android', 'Android', 'Experimental', 'Made on your Windows or Linux computer from your own dump, then installed on your phone.', f'build-android.bat · .sh · <a href="{ANDROID_GUIDE}">guide</a>', f'<button class="button" type="button" onclick="document.getElementById(&quot;android-dialog&quot;).showModal()">{DOWNLOAD_ICON}Build for Android</button>'))
     else:
-        items += f'<li><div><p class="build-name">Android</p><p class="muted">In progress: built on your PC from your own dump, then copied to your phone. Not released yet.</p></div><a class="button secondary" href="/docs/guides--status.html">Project status</a></li>'
-    items += f'<li><div><p class="build-name">Source</p><p class="muted">Code, issues and build instructions for advanced users. GPL-3.0-or-later.</p><p class="mono small muted"><a href="/docs/">documentation</a></p></div><a class="button secondary" href="{REPO_URL}">Open on GitHub</a></li>'
+        cards.append(card('android', 'Android', 'Soon', 'Built on your PC from your own dump, then copied to your phone. Not released yet.', '&nbsp;', '<a class="button secondary" href="/docs/guides--status.html">Project status</a>'))
+    others = [
+        ('mac', 'macOS', 'No download yet: build it from the source (untested).', '#mac', 'Instructions'),
+        ('source', 'Source code', 'Code, issues and releases on GitHub. GPL-3.0-or-later.', REPO_URL, 'Open on GitHub'),
+    ]
+    cards_html = ''.join(cards)
+    other = ''.join(f'<li class="other panel">{logo(k)}<div><p class="build-name">{n}</p><p class="muted small">{t}</p></div><a class="arrow-link" href="{u}">{b} &rarr;</a></li>' for k, n, t, u, b in others)
     body = f'''<div class="page-head"><h1 class="display">Download</h1>
 <p class="lead">MKDSrust builds the game on your computer from your own Mario Kart DS (USA) dump, then opens it. It contains no Nintendo files.</p></div>
-<section aria-labelledby="builds"><h2 id="builds" class="eyebrow">Builds</h2><ul class="builds">{items}</ul></section>{android_dialog() if ANDROID_READY else ''}
+<section aria-labelledby="builds"><h2 id="builds" class="eyebrow">Pick your system</h2><ul class="platforms">{cards_html}</ul>
+<p class="muted small release-line">Latest release, notes and checksums: <a href="{RELEASES_URL}">all releases</a>. Not code-signed: if SmartScreen or an antivirus warns, see <a href="{REPO_URL}/blob/main/docs/ANTIVIRUS.md">antivirus warnings</a>.</p></section>{android_dialog() if ANDROID_READY else ''}
+<div class="two-col"><section><h2>What you need</h2><ul class="ruled">
+<li>Your own dump of Mario Kart DS, USA version (game code AMCE).</li>
+<li>An internet connection for the first build. It downloads a precompiled runtime and a private Rust toolchain.</li>
+<li>A few GB of free disk space and some minutes for the first build. MKDSrust keeps a copy of your dump to rebuild after updates, so you are never asked again.</li></ul></section>
+<section><h2>What we don't do</h2><ul class="ruled">
+<li>We don't host, link to or help you find ROMs. Dump your own cartridge.</li>
+<li>We don't distribute the built game or extracted files. Don't share yours either. See the <a href="/policy/">rules</a>.</li></ul></section></div>
 <section id="steam-deck" class="panel deck"><p class="eyebrow">Steam Deck</p><h2>Play it in Gaming Mode</h2>
 <p class="muted">The easiest way is <a href="https://recomplauncher.com/game/mkdsrust">RecompLauncher</a>: it sets MKDSrust up and starts it full screen with your controller. Or set it up yourself, no terminal, packages or developer mode needed:</p>
 <ol class="steps">
@@ -171,15 +202,15 @@ def download():
 <li><span class="step-number" aria-hidden="true">3</span><div><p class="step-title">Add to Steam</p><p class="muted">Steam &gt; Games &gt; Add a Non-Steam Game to My Library, choose <code>MKDSrust</code>, then play it from Gaming Mode.</p></div></li>
 </ol>
 <p class="muted small">On a Deck the game opens with both screens side by side. Press the right stick in for the pause menu and its Settings (the F10 menu): there you switch on <strong>Couch</strong> for split screen on one Deck, or <strong>Local network play</strong> to race other Decks and PCs.</p></section>
-<div class="two-col"><section><h2>What you need</h2><ul class="ruled">
-<li>Your own dump of Mario Kart DS, USA version (game code AMCE).</li>
-<li>An internet connection for the first build. It downloads a precompiled runtime and a private Rust toolchain.</li>
-<li>A few GB of free disk space and some minutes for the first build. MKDSrust keeps a copy of your dump to rebuild after updates, so you are never asked again.</li></ul></section>
-<section><h2>What we don't do</h2><ul class="ruled">
-<li>We don't host, link to or help you find ROMs. Dump your own cartridge.</li>
-<li>We don't distribute the built game or extracted files. Don't share yours either. See the <a href="/policy/">rules</a>.</li></ul></section></div>
-<p class="muted small">If SmartScreen or an antivirus warns about MKDSrust, see <a href="{REPO_URL}/blob/main/docs/ANTIVIRUS.md">antivirus warnings</a>: MKDSrust is not code-signed. <code>SHA256SUMS.txt</code> on the release page lets you check your download.</p>'''
-    return page('Download', 'Download MKDSrust for Windows, Linux and the Steam Deck. It builds Mario Kart DS natively from your own cartridge dump.', '/download/', 'download', body)
+<section aria-labelledby="other"><h2 id="other" class="eyebrow">Other ways</h2><ul class="others">{other}</ul></section>
+<section id="mac" class="panel deck"><p class="eyebrow">macOS <span class="state state-wip">Untested</span></p><h2>Build it on a Mac</h2>
+<p class="muted">There is no Mac download yet, and nobody has reported a Mac build. The source build scripts support macOS, so you can try it in Terminal. Reports, good or bad, are welcome in <a href="{REPO_URL}/issues">issues</a>.</p>
+<ol class="steps">
+<li><span class="step-number" aria-hidden="true">1</span><div><p class="step-title">Tools</p><p class="muted">Install Apple's command line tools with <code>xcode-select --install</code>, then Rust from <a href="https://rustup.rs">rustup.rs</a>. Reopen Terminal.</p></div></li>
+<li><span class="step-number" aria-hidden="true">2</span><div><p class="step-title">Source</p><p class="muted"><code>git clone {REPO_URL}</code>, then <code>cd MKDSrust</code>.</p></div></li>
+<li><span class="step-number" aria-hidden="true">3</span><div><p class="step-title">Build and play</p><p class="muted"><code>sh build.sh /path/to/your-dump.nds</code>, then <code>sh play.sh</code>. The first build takes a while; later ones reuse the cache.</p></div></li>
+</ol></section>'''
+    return page('Download', 'Download MKDSrust for Windows, Linux, the Steam Deck and Android. It builds Mario Kart DS natively from your own cartridge dump.', '/download/', 'download', body)
 
 
 ID = re.compile(r'^[a-z0-9-]{1,40}$')

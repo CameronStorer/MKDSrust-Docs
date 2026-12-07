@@ -84,3 +84,23 @@
 .android-dialog{border-radius:12px;max-width:560px}.android-dialog h2{margin:4px 0 12px}
 .android-pick{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
 button.button{cursor:pointer;font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+
+/* Downloads: platform cards with marks, then a compact row for the rest */
+.platforms{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.platform{display:flex;flex-direction:column;align-items:flex-start;padding:24px;margin:0}
+.platform h3{margin:16px 0 6px;font-size:1.25rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.platform p{margin:0 0 8px}.platform .mono{margin-top:auto;padding-top:8px}
+.platform .button{margin-top:12px;width:100%;justify-content:center}
+.platform-logo{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;flex:none;border-radius:12px;background:var(--paper);border:1px solid var(--line);color:var(--ink)}
+.platform:hover .platform-logo{color:var(--action);border-color:var(--action)}
+.release-line{margin-top:14px}
+.others{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.other{display:flex;align-items:center;gap:16px;padding:16px 20px;margin:0}
+.other div{flex:1;min-width:0}.other p{margin:2px 0}
+.other .platform-logo{width:44px;height:44px}.other .platform-logo svg{width:24px;height:24px}
+@media(max-width:1100px){.platforms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.platforms,.others{grid-template-columns:1fr}.other{flex-wrap:wrap}}
+.platform-logo{width:56px;height:56px}.platform-logo svg{width:34px;height:34px}
+.other .build-name{font-size:1.05rem;font-weight:700}.other .arrow-link{white-space:nowrap}
+#mac code{overflow-wrap:anywhere}
+@media(max-width:900px){.others{grid-template-columns:1fr}}
