@@ -4,7 +4,7 @@
 Start with the vanilla game, then make one change at a time. [Current status](status.md) distinguishes working features from experiments.
 
 ## The game and its F10 menu
-Download the [latest release](https://github.com/CameronStorer/MKDSrust/releases/latest), start `MKDSrust` and choose your clean, self-dumped USA AMCE revision 0 ROM. The first build needs internet, about 3 GB of disk and several minutes; 8 GB RAM is recommended. The game opens when it is done, and later starts open it directly.
+Download the [latest release](https://github.com/CameronStorer/MKDSrust/releases/latest), start `MKDSrust` and choose your clean, self-dumped USA AMCE revision 0 ROM. The first build needs internet, about 5 GB of disk (the build cache, 2-3 GB of it, can be cleared in F10 > System) and several minutes; 8 GB RAM is recommended. The game opens when it is done, and later starts open it directly.
 
 Press **F10** in the game for graphics, controls, controller, audio, saves and the **Mods** tab. Built-in mods (Widescreen, Camera, Couch split screen, Local network play, Online play) apply the next time the game starts. Saves can be imported and exported there; an import keeps a backup of the save it replaces.
 

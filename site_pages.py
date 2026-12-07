@@ -190,7 +190,7 @@ def download():
 <div class="two-col"><section><h2>What you need</h2><ul class="ruled">
 <li>Your own dump of Mario Kart DS, USA version (game code AMCE).</li>
 <li>An internet connection for the first build. It downloads a precompiled runtime and a private Rust toolchain.</li>
-<li>A few GB of free disk space and some minutes for the first build. MKDSrust keeps a copy of your dump to rebuild after updates, so you are never asked again.</li></ul></section>
+<li>About 5 GB of free disk space and some minutes for the first build (2-3 GB of it is a build cache you can clear later in F10 &gt; System). MKDSrust keeps a copy of your dump to rebuild after updates, so you are never asked again.</li></ul></section>
 <section><h2>What we don't do</h2><ul class="ruled">
 <li>We don't host, link to or help you find ROMs. Dump your own cartridge.</li>
 <li>We don't distribute the built game or extracted files. Don't share yours either. See the <a href="/policy/">rules</a>.</li></ul></section></div>
