@@ -121,7 +121,7 @@ def home():
 <div class="hero-actions"><a class="button big" href="{WINDOWS_ZIP_URL}">{DOWNLOAD_ICON}Windows</a><a class="button big" href="{LINUX_TAR_URL}">{DOWNLOAD_ICON}Linux</a><a class="text-link muted" href="{RELEASES_URL}">Release notes</a></div>
 <p class="files">windows-x64.zip · linux-x64.tar.gz · <a href="/download/">requirements</a></p></div>
 <ol class="start-more">{more}</ol></section>
-<figure class="shot"><img src="/assets/widescreen-race.jpg" width="1280" height="720" alt="Mario Kart DS running natively on PC in 16:9 widescreen: Figure-8 Circuit with the track map overlay"><figcaption class="caption">The Widescreen mod's Combined layout, from a build of the author's own cartridge. MKDSrust ships no game data.</figcaption></figure>
+<figure class="shot"><img src="/assets/widescreen-race.jpg" width="1280" height="720" alt="Mario Kart DS running natively on PC in 16:9 widescreen: Figure-8 Circuit with the HUD at the edges and the track-only map overlay"><figcaption class="caption">The Widescreen mod's Combined layout, from a build of the author's own cartridge. MKDSrust ships no game data.</figcaption></figure>
 <section class="split" id="about"><h2>What it is</h2><dl class="facts">{facts}</dl></section>
 <section class="split" id="status"><h2>Where it stands</h2><dl class="rows">{status}</dl></section>
 <section class="split" id="how"><h2>How it works</h2><div><ol class="steps">{steps}</ol>
@@ -132,7 +132,8 @@ def home():
 def download():
     builds = [
         ('Windows', 'Windows 10/11, x64. Extract the zip and open MKDSrust.exe. No Visual Studio or Rust install needed.', 'MKDSrust-windows-x64.zip', WINDOWS_ZIP_URL, 'Download for Windows'),
-        ('Linux and Steam Deck', 'x86_64, glibc 2.31 or newer (Ubuntu 20.04+, Debian 11+, Fedora 32+, SteamOS). Extract the archive and run ./MKDSrust. No packages to install.', 'MKDSrust-linux-x64.tar.gz', LINUX_TAR_URL, 'Download for Linux'),
+        ('Linux', 'x86_64, glibc 2.31 or newer (Ubuntu 20.04+, Debian 11+, Fedora 32+). Extract the archive and run ./MKDSrust. No packages to install.', 'MKDSrust-linux-x64.tar.gz', LINUX_TAR_URL, 'Download for Linux'),
+        ('Steam Deck', 'The Linux download, which runs on SteamOS as it is. Set it up once in Desktop Mode, then play from Gaming Mode. <a href="#steam-deck">How</a>.', 'MKDSrust-linux-x64.tar.gz', LINUX_TAR_URL, 'Download for Steam Deck'),
     ]
     items = ''.join(f'<li><div><p class="build-name">{n}</p><p class="muted">{d}</p><p class="mono small muted">{f} · <a href="{RELEASES_URL}">all releases and notes</a></p></div><a class="button" href="{u}">{DOWNLOAD_ICON}{b}</a></li>' for n, d, f, u, b in builds)
     items += f'<li><div><p class="build-name">Android</p><p class="muted">In progress: built on your PC from your own dump, then copied to your phone. Not released yet.</p></div><a class="button secondary" href="/docs/guides--status.html">Project status</a></li>'
@@ -140,6 +141,14 @@ def download():
     body = f'''<div class="page-head"><h1 class="display">Download</h1>
 <p class="lead">MKDSrust builds the game on your computer from your own Mario Kart DS (USA) dump, then opens it. It contains no Nintendo files.</p></div>
 <section aria-labelledby="builds"><h2 id="builds" class="eyebrow">Builds</h2><ul class="builds">{items}</ul></section>
+<section id="steam-deck" class="panel deck"><p class="eyebrow">Steam Deck</p><h2>Play it in Gaming Mode</h2>
+<p class="muted">The easiest way is <a href="https://recomplauncher.com/game/mkdsrust">RecompLauncher</a>: it sets MKDSrust up and starts it full screen with your controller. Or set it up yourself, no terminal, packages or developer mode needed:</p>
+<ol class="steps">
+<li><span class="step-number" aria-hidden="true">1</span><div><p class="step-title">Desktop Mode</p><p class="muted">Download the Linux build and extract it, for example into your home folder.</p></div></li>
+<li><span class="step-number" aria-hidden="true">2</span><div><p class="step-title">First start</p><p class="muted">Open <code>MKDSrust</code> and pick your dump. Keep the Deck on power: the first build takes a while on its four cores.</p></div></li>
+<li><span class="step-number" aria-hidden="true">3</span><div><p class="step-title">Add to Steam</p><p class="muted">Steam &gt; Games &gt; Add a Non-Steam Game to My Library, choose <code>MKDSrust</code>, then play it from Gaming Mode.</p></div></li>
+</ol>
+<p class="muted small">On a Deck the game opens with both screens side by side. Press the right stick in for the pause menu and its Settings (the F10 menu): there you switch on <strong>Couch</strong> for split screen on one Deck, or <strong>Local network play</strong> to race other Decks and PCs.</p></section>
 <div class="two-col"><section><h2>What you need</h2><ul class="ruled">
 <li>Your own dump of Mario Kart DS, USA version (game code AMCE).</li>
 <li>An internet connection for the first build. It downloads a precompiled runtime and a private Rust toolchain.</li>
