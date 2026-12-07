@@ -80,7 +80,7 @@ STATUS = [
     ('Recompilation', 'Done', 'All 12,736 functions run natively. Accuracy mode matches the DS frame for frame.'),
     ('Decompilation', 'Done', "99.5% of the game's functions are named and typed (wireless and ARM7 code excluded)."),
     ('PC release', 'Released', 'One program for Windows, Linux and the Steam Deck: widescreen, split screen for up to four players (experimental), local network play and online play through WiiLink WFC.'),
-    ('Android', 'In progress', 'Built on your PC from your dump and copied to your phone.'),
+    ('Android', 'Experimental', 'Since 2.1.0: build-android.bat / build-android.sh in the Windows and Linux downloads make the app for your phone from your dump, then install it over USB or Wi-Fi.'),
     ('Speed and readable Rust', 'In progress', "Removing the simulated DS from the game's code step by step: first where it costs speed, then where plain Rust makes modding easier."),
     ('Toolbox', 'Paused', 'A visual editor for characters, karts and tracks. On hold while the above comes first.'),
 ]
@@ -96,7 +96,7 @@ def rows(items):
     return ''.join(f'<div class="row"><dt>{html.escape(a)}</dt><dd>{html.escape(b)}</dd></div>' for a, b in items)
 
 
-STATE_CLASS = {'Done': 'state-done', 'Released': 'state-live', 'In progress': 'state-wip'}
+STATE_CLASS = {'Done': 'state-done', 'Released': 'state-live', 'In progress': 'state-wip', 'Experimental': 'state-wip'}
 
 # After the download, in order of importance (the "Start here" panel).
 MORE = [
@@ -130,7 +130,7 @@ def home():
 
 
 # On once a release carries build-android.bat / build-android.sh (MKDSrust --android).
-ANDROID_READY = False
+ANDROID_READY = True
 ANDROID_GUIDE = f'{REPO_URL}/blob/main/docs/ANDROID.md'
 
 
