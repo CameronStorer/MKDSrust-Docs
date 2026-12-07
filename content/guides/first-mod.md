@@ -1,6 +1,8 @@
 # Making your first mod
 <!-- Modders -->
 
+> **Written for the launcher before MKDSrust 2.0**, whose mod screens were removed in 2.0. The command-line tools (`mkds_builder mod create` and `mkds_builder mod pack`) remain; this page will be rewritten for 2.0.
+
 A mod is a small zip: a `manifest.json`, **patches** for game files you changed and any **new** files you made. It never contains the game's own files, so anyone can share it, and every player applies it to their own copy. The MKDSrust launcher does all of the packaging for you.
 
 You need the launcher with a built game (Setup) and your own Mario Kart DS (USA, revision 0) ROM.

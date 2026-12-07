@@ -1,38 +1,34 @@
 # Modders: build and explore
 <!-- Modders -->
 
-Start with the established baseline, then make one change at a time. [Current status](status.md) distinguishes working features from experiments.
+Start with the vanilla game, then make one change at a time. [Current status](status.md) distinguishes working features from experiments.
 
-## Build with the graphical launcher
-Use Windows 10/11 64-bit, stable Rust's MSVC toolchain and Visual Studio C++ Build Tools. Have a clean, self-dumped USA AMCE revision 0 ROM, about 2 GB free disk and preferably 8 GB RAM. Initial compilation needs internet and can consume substantial memory.
+## The game and its F10 menu
+Download the [latest release](https://github.com/CameronStorer/MKDSrust/releases/latest), start `MKDSrust` and choose your clean, self-dumped USA AMCE revision 0 ROM. The first build needs internet, about 3 GB of disk and several minutes; 8 GB RAM is recommended. The game opens when it is done, and later starts open it directly.
 
-From the project checkout:
+Press **F10** in the game for graphics, controls, controller, audio, saves and the **Mods** tab. Built-in mods (Widescreen, Camera, Couch split screen, Local network play, Online play) apply the next time the game starts. Saves can be imported and exported there; an import keeps a backup of the save it replaces.
+
+An install keeps the built game in `Game/`, saves in `Saves/`, and everything technical (settings, toolchain, build cache, the copy of your ROM, `logs/build.log`) in `System/`.
+
+## The readable source
+~~~powershell
+MKDSrust --readable-source C:\mkds-source
+~~~
+writes the Rust generated for your copy of the game, with real function and field names, plus its assets, without touching the game build. Read its `README.txt` first and use `tiers.csv` to find an address, tier, Rust name and crate. T0 is the exact register translation; T1 raises it into locals and structured control flow; T2 adds inferred types and fields; T3 denotes native, plain-Rust replacements. Never distribute these ROM-derived outputs.
+
+## Build from source
+For working on MKDSrust itself (Rust 1.96.0; Windows MSVC builds also need Visual Studio C++ Build Tools):
 ~~~powershell
 cargo build --release --locked --manifest-path launcher/Cargo.toml
-.\launcher\target\release\mkds_launcher.exe
+.\launcher\target\release\MKDSrust.exe
 ~~~
-On Home, select your ROM, inspect compatibility, choose an output directory and select Build game. Keep the launcher open. Play verifies the bundle before launching. Rebuilding into a nonempty destination creates a sibling directory and preserves the old bundle. Keep the checkout available for future builds.
-
-Settings and Controls require Save and apply next launch. Controller bindings use menus rather than physical capture. Advanced has three experimental FS/ARM7/time toggles, initially off. Logs stream during building; the completed log is in %APPDATA%\MKDS Native Builder\launcher-build.log. Outdated is a local timestamp/hash heuristic, not an online updater.
-
-## Script alternative
-From the project root:
-~~~powershell
-.\build.bat "C:\Games\my-copy.nds"
-.\play.bat --stats
-~~~
-Or double-click build.bat and paste your ROM path. Linux/macOS use sh build.sh and sh play.sh with their documented dependencies; Linux has limited validation and macOS remains untested. See the [upstream setup](https://github.com/CameronStorer/MKDSrust/blob/main/README.md#requirements).
-
-## What was generated?
-In builds/mkds, play.exe verifies the package, game.exe is the program, assets/ holds your extracted files, source/ holds generated Rust, and manifest.json records fingerprints. Never distribute those ROM-derived outputs. Editing packaged files can fail verification.
-
-Read source/README.txt first and use source/tiers.csv to find an address, tier, Rust name and crate. T0 is the exact register translation; T1 raises it into locals and structured control flow. T2 adds inferred types and fields; T3 denotes native replacements. T1 output exists for every function, while some transfers still require T0 dispatch. The proposed clean game/sdk/arm7 module organization and plain signatures are not all established.
+`MKDSrust --prepare --rom=<file>` builds without a window (RecompLauncher's setup step). Script alternatives (`build.bat`, `play.bat`, `build.sh`, `play.sh`) remain in the repository; see the [upstream instructions](https://github.com/CameronStorer/MKDSrust/blob/main/README.md#instructions).
 
 ## Find a function or structure
-Search the site's Function explorer by address, meaning or area; it is a research inventory, not the current whole-program T1 count. In your generated tiers.csv look up the matching address and Rust symbol. In the checkout, search dictionary/functions.csv by address; hand-refined sdk_functions.csv and game_*.csv override filled fields in filename order. Do not edit the exported functions.csv by hand.
+Search the site's Function explorer by address, meaning or area; it is a research inventory, not the whole-program count. In your generated `tiers.csv` look up the matching address and Rust symbol. In the checkout, search `dictionary/functions.csv` by address; hand-refined `sdk_functions.csv` and `game_*.csv` override filled fields in filename order. Do not edit the exported `functions.csv` by hand.
 
-Find structures in dictionary/structs.csv, fields in fields.csv, access sites in field_uses.csv and roots in globals.csv. Follow address and field-offset evidence rather than assuming a name is correct. A name ending in _maybe is uncertain. Dictionary status and confidence describe research evidence, not universal behavioral proof.
+Find structures in `dictionary/structs.csv`, fields in `fields.csv`, access sites in `field_uses.csv` and roots in `globals.csv`. Follow address and field-offset evidence rather than assuming a name is correct. A name ending in `_maybe` is uncertain.
 
-Next: [make your first mod](first-mod.md), [replace textures](textures.md), [choose native switches or Accuracy mode](modes.md), and [verify a change](verify.md).
+Next: [make your first mod](first-mod.md), [replace textures](textures.md), [modes and native switches](modes.md), and [verify a change](verify.md).
 
-Sources: [README](https://github.com/CameronStorer/MKDSrust/blob/main/README.md), [launcher reference](../sources/launcher.md), [dictionary reference](../sources/dictionary.md), [Block 4](../sources/BLOCK4_SOURCE_PLAN.md).
+Sources: [README](https://github.com/CameronStorer/MKDSrust/blob/main/README.md), [dictionary reference](../sources/dictionary.md).

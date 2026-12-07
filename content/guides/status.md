@@ -1,32 +1,34 @@
 # Project status
 <!-- Start here -->
 
-Reviewed **2026-11-11**, MKDSrust **main** at **119a5dd**, launcher **v0.5.3**. This page is the current summary; source reports keep their dated measurements and may describe earlier stages.
+Reviewed **2026-12-07**, MKDSrust **v2.0.2** (main at **51105d5**). This page is the current summary; source reports keep their dated measurements and may describe earlier stages.
 
-MKDSrust's goal: **play Mario Kart DS natively on Windows, and mod it.** The launcher builds the game from your own dump, and mods are compiled straight into it.
+MKDSrust's goal: **play Mario Kart DS natively on PC, and mod it.** One program builds the game from your own dump once, then opens it like any other game.
 
 | Part | Status |
 |---|---|
-| **Recompilation** | ✅ Complete and frozen. All 12,736 functions (ARM9 and ARM7) are translated to Rust; no interpreter in the game path. Native hardware services (file system, ARM7, time, sound) and budget-free timing are the player default. |
-| **Decompilation** | ✅ Complete in scope: 9,446 of 9,496 in-scope functions (99.5%) are named and every pointer argument is typed. ARM7 code (replaced by native services) and the online code are out of scope. The 50 holdouts are listed in the repo's `dictionary/HOLDOUTS.md`. |
-| **Launcher** | ✅ Released (v0.5.3): portable Windows app, private toolchain, ROM check, build, play, view source, mods. |
-| **Mods** | ✅ Widescreen 1.2 (16:10, 16:9, 21:9, map overlay with picture and track styles). Mods live in the repo's `Mods/` folder; official ones are reviewed, community ones arrive through pull requests. |
-| **Readable Rust** | 🟡 In progress. The readable layer is on by default: 39% of functions take real parameters, 20% no longer use the simulated CPU and 2% are also free of simulated memory. |
-| **Verification** | Every pushed change keeps the exact race bit-identical to the DS and the default native race identical to its baseline; 253 tests pass. |
+| **Recompilation** | ✅ Complete. All 12,736 functions (ARM9 and ARM7) are translated to Rust; no interpreter in the game path. Exact mode matches the DS frame for frame. |
+| **Decompilation** | ✅ Complete in scope: 9,446 of 9,496 in-scope functions (99.5%) are named and every pointer argument is typed. ARM7 code (replaced by native services) and the online code are out of scope. |
+| **PC release** | ✅ v2.0.2 for Windows 10/11 and Linux x86_64 (also SteamOS on the Steam Deck). Asks for the ROM once, builds with a precompiled runtime (no Visual Studio, Rust or system packages), and rebuilds after updates from the copy it kept. Settings, controls, saves and mods are in the game's **F10** menu. Also available through [RecompLauncher](https://recomplauncher.com/game/mkdsrust). |
+| **Built-in mods** | ✅ Widescreen (16:10, 16:9, 21:9, map overlay, Combined layout), Camera (zoom, rear view), Local network play, Online play (Nintendo WFC through WiiLink WFC). 🧪 Couch: split screen for 2-4 players (experimental). All off by default. |
+| **Performance** | ✅ Since 2.0.1/2.0.2 the DS work behind each frame takes well under half the time it did in 2.0.0 (reference race: 74.5 s of computing in 2.0.0, about 31 s now), with identical gameplay and sound. |
+| **Readable Rust** | 🟡 In progress, speed first: generated code now reaches the game's memory directly, 269 functions no longer receive the memory bus at all, and four kart-physics functions exist as plain Rust (opt-in, `MKDS_NATIVES=gameplay`). `MKDSrust --readable-source <folder>` writes the Rust generated for your copy with real names. |
+| **Android** | 🟡 In progress: built on a PC from your dump and copied to the phone. |
+| **Verification** | Every change keeps the reference race identical: the same finish frame, inputs, telemetry, 38 screenshots and byte-identical sound. |
 | **Toolbox** | ⏸ Paused (the visual editor for characters, karts and tracks). |
 | **Mod hub** (uploads, accounts) | ⏸ Parked; [mkdsrust.com/mods](https://mkdsrust.com/mods) lists the curated `Mods/` folder instead. |
 
 ## In progress and next
-1. **Readable Rust without the simulated DS.** The tylzars/mkds matching C decompilation converts automatically to Rust with c2rust (98.5% of its files). We are testing a 32-bit build that keeps the game's memory at the real DS addresses, so converted functions run directly on that memory with no simulated CPU or memory bus, while untranslated code keeps running beside them. Each converted function is checked against the original machine code before it is used. Translated code is produced on the user's machine and never committed.
-2. **Single Screen**, a new layout for the Widescreen mod: the whole game (menus, race, results) in one widescreen frame, with no bottom screen. Widescreen will offer Classic, Widescreen with map overlay, and Single Screen.
-3. More mods after that: graphics enhancements, then larger changes such as more racers.
+1. **Android**: a PC-built APK of your own copy, compared against the desktop game race for race.
+2. **Polish**: everyday comfort in the F10 menu (for example choosing another WFC server there instead of an environment variable), controller and Steam Deck checks, split screen on real controllers.
+3. **Readable Rust where it pays**: functions that cost speed first, then the systems people mod (karts, items, physics, menus), organised by game system.
 
 These are **planned or in progress, not finished**.
 
 ## Platform limits
-Windows is the primary tested platform. Linux builds and passed a short WSLg smoke test but has no validated full race or broad desktop/input/audio testing. macOS has a build path but no validation run.
+Windows and Linux are released and play the reference race frame for frame alike. The Steam Deck runs the Linux build. macOS has a build path but no validation run.
 
 ## Keep this page current
 Update the date and source revision, then the table and next-work list. Read newer evidence before repeating older plan status. Keep each measurement's route, mode and limits. Sync reviewed reports, build and run tests before publishing.
 
-Evidence: [README](https://github.com/CameronStorer/MKDSrust/blob/main/README.md), [commit history](https://github.com/CameronStorer/MKDSrust/commits/main/), [Block 4 plan](../sources/BLOCK4_SOURCE_PLAN.md), [Block 5 plan](../sources/BLOCK5_PLAN.md), [defaults report](../sources/BLOCK5_DEFAULTS.md).
+Evidence: [README](https://github.com/CameronStorer/MKDSrust/blob/main/README.md), [release notes](https://github.com/CameronStorer/MKDSrust/releases), [commit history](https://github.com/CameronStorer/MKDSrust/commits/main/), [Block 5 plan](../sources/BLOCK5_PLAN.md).
