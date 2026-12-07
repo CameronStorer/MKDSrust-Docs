@@ -129,6 +129,25 @@ def home():
     return page('', 'Play Mario Kart DS natively on Windows, Linux and the Steam Deck, built from your own cartridge: widescreen, split screen, local and online play. Free and open source.', '/', '', body)
 
 
+# On once a release carries build-android.bat / build-android.sh (MKDSrust --android).
+ANDROID_READY = False
+ANDROID_GUIDE = f'{REPO_URL}/blob/main/docs/ANDROID.md'
+
+
+def android_dialog():
+    """The Android row's popup: build the app on Windows or Linux, with the three steps."""
+    return f'''<dialog id="android-dialog" class="android-dialog" aria-labelledby="android-title">
+<button class="dialog-close" type="button" aria-label="Close" onclick="this.closest(&quot;dialog&quot;).close()">&times;</button>
+<p class="eyebrow">Android (experimental)</p><h2 id="android-title">Build the app on your computer</h2>
+<p class="muted">The Android app is made on your Windows or Linux computer from your own dump, then put on your phone. There is no app to download: it holds your copy of the game.</p>
+<div class="android-pick"><a class="button big" href="{WINDOWS_ZIP_URL}">{DOWNLOAD_ICON}Windows</a><a class="button big" href="{LINUX_TAR_URL}">{DOWNLOAD_ICON}Linux</a></div>
+<ol class="ruled">
+<li>Extract the download and open <code>build-android.bat</code> (Windows) or <code>build-android.sh</code> (Linux).</li>
+<li>Give it your dump if MKDSrust doesn't have it yet. The first time it asks you to agree to Google's license and downloads the Android compiler (about 750 MB).</li>
+<li>Connect your phone with USB debugging, or scan the QR code on the same Wi-Fi, and install. Android 8.0 or newer, arm64.</li></ol>
+<p class="muted small"><a href="{ANDROID_GUIDE}">The full Android guide</a></p></dialog>'''
+
+
 def download():
     builds = [
         ('Windows', 'Windows 10/11, x64. Extract the zip and open MKDSrust.exe. No Visual Studio or Rust install needed.', 'MKDSrust-windows-x64.zip', WINDOWS_ZIP_URL, 'Download for Windows'),
@@ -136,11 +155,14 @@ def download():
         ('Steam Deck', 'The Linux download, which runs on SteamOS as it is. Set it up once in Desktop Mode, then play from Gaming Mode. <a href="#steam-deck">How</a>.', 'MKDSrust-linux-x64.tar.gz', LINUX_TAR_URL, 'Download for Steam Deck'),
     ]
     items = ''.join(f'<li><div><p class="build-name">{n}</p><p class="muted">{d}</p><p class="mono small muted">{f} · <a href="{RELEASES_URL}">all releases and notes</a></p></div><a class="button" href="{u}">{DOWNLOAD_ICON}{b}</a></li>' for n, d, f, u, b in builds)
-    items += f'<li><div><p class="build-name">Android</p><p class="muted">In progress: built on your PC from your own dump, then copied to your phone. Not released yet.</p></div><a class="button secondary" href="/docs/guides--status.html">Project status</a></li>'
+    if ANDROID_READY:
+        items += f'<li><div><p class="build-name">Android <span class="state state-wip">Experimental</span></p><p class="muted">Built on your Windows or Linux computer from your own dump, then put on your phone: touch controls, controllers, portrait or landscape.</p><p class="mono small muted">build-android.bat · build-android.sh · <a href="{ANDROID_GUIDE}">guide</a></p></div><button class="button" type="button" onclick="document.getElementById(&quot;android-dialog&quot;).showModal()">{DOWNLOAD_ICON}Build for Android</button></li>'
+    else:
+        items += f'<li><div><p class="build-name">Android</p><p class="muted">In progress: built on your PC from your own dump, then copied to your phone. Not released yet.</p></div><a class="button secondary" href="/docs/guides--status.html">Project status</a></li>'
     items += f'<li><div><p class="build-name">Source</p><p class="muted">Code, issues and build instructions for advanced users. GPL-3.0-or-later.</p><p class="mono small muted"><a href="/docs/">documentation</a></p></div><a class="button secondary" href="{REPO_URL}">Open on GitHub</a></li>'
     body = f'''<div class="page-head"><h1 class="display">Download</h1>
 <p class="lead">MKDSrust builds the game on your computer from your own Mario Kart DS (USA) dump, then opens it. It contains no Nintendo files.</p></div>
-<section aria-labelledby="builds"><h2 id="builds" class="eyebrow">Builds</h2><ul class="builds">{items}</ul></section>
+<section aria-labelledby="builds"><h2 id="builds" class="eyebrow">Builds</h2><ul class="builds">{items}</ul></section>{android_dialog() if ANDROID_READY else ''}
 <section id="steam-deck" class="panel deck"><p class="eyebrow">Steam Deck</p><h2>Play it in Gaming Mode</h2>
 <p class="muted">The easiest way is <a href="https://recomplauncher.com/game/mkdsrust">RecompLauncher</a>: it sets MKDSrust up and starts it full screen with your controller. Or set it up yourself, no terminal, packages or developer mode needed:</p>
 <ol class="steps">
