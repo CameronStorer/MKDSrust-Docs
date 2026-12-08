@@ -16,6 +16,8 @@ REPO_URL = 'https://github.com/CameronStorer/MKDSrust'
 RELEASES_URL = f'{REPO_URL}/releases'
 WINDOWS_ZIP_URL = f'{REPO_URL}/releases/latest/download/MKDSrust-windows-x64.zip'
 LINUX_TAR_URL = f'{REPO_URL}/releases/latest/download/MKDSrust-linux-x64.tar.gz'
+ANDROID_WINDOWS_URL = f'{REPO_URL}/releases/latest/download/MKDSrust-android-builder-windows-x64.zip'
+ANDROID_LINUX_URL = f'{REPO_URL}/releases/latest/download/MKDSrust-android-builder-linux-x64.tar.gz'
 MODS_INDEX_URL = 'https://raw.githubusercontent.com/CameronStorer/MKDSrust/main/Mods/index.json'
 SITE_URL = 'https://mkdsrust.com'
 ASSETS = ('style.css', 'theme.css', 'pages.css', 'site.js')
@@ -80,7 +82,7 @@ STATUS = [
     ('Recompilation', 'Done', 'All 12,736 functions run natively. Accuracy mode matches the DS frame for frame.'),
     ('Decompilation', 'Done', "99.5% of the game's functions are named and typed (wireless and ARM7 code excluded)."),
     ('PC release', 'Released', 'One program for Windows, Linux and the Steam Deck: widescreen, split screen for up to four players (experimental), local network play and online play through WiiLink WFC.'),
-    ('Android', 'Experimental', 'Since 2.1.0: build-android.bat / build-android.sh in the Windows and Linux downloads make the app for your phone from your dump, then install it over USB or Wi-Fi.'),
+    ('Android', 'Experimental', 'Since 2.1.0; its own download since 2.3.1 (Android builder for Windows or Linux): build-android.bat / build-android.sh make the app for your phone from your dump, then install it over USB or Wi-Fi.'),
     ('Speed and readable Rust', 'In progress', "Removing the simulated DS from the game's code step by step: first where it costs speed, then where plain Rust makes modding easier."),
     ('Toolbox', 'Paused', 'A visual editor for characters, karts and tracks. On hold while the above comes first.'),
 ]
@@ -140,9 +142,9 @@ def android_dialog():
 <button class="dialog-close" type="button" aria-label="Close" onclick="this.closest(&quot;dialog&quot;).close()">&times;</button>
 <p class="eyebrow">Android (experimental)</p><h2 id="android-title">Build the app on your computer</h2>
 <p class="muted">The Android app is made on your Windows or Linux computer from your own dump, then put on your phone. There is no app to download: it holds your copy of the game.</p>
-<div class="android-pick"><a class="button big" href="{WINDOWS_ZIP_URL}">{DOWNLOAD_ICON}Windows</a><a class="button big" href="{LINUX_TAR_URL}">{DOWNLOAD_ICON}Linux</a></div>
+<div class="android-pick"><a class="button big" href="{ANDROID_WINDOWS_URL}">{DOWNLOAD_ICON}Windows</a><a class="button big" href="{ANDROID_LINUX_URL}">{DOWNLOAD_ICON}Linux</a></div>
 <ol class="ruled">
-<li>Extract the download and open <code>build-android.bat</code> (Windows) or <code>build-android.sh</code> (Linux).</li>
+<li>Extract the Android builder and open <code>build-android.bat</code> (Windows) or <code>build-android.sh</code> (Linux). The same scripts are in the normal download too.</li>
 <li>Give it your dump if MKDSrust doesn't have it yet. The first time it asks you to agree to Google's license and downloads the Android compiler (about 750 MB).</li>
 <li>Connect your phone with USB debugging, or scan the QR code on the same Wi-Fi, and install. Android 8.0 or newer, arm64.</li></ol>
 <p class="muted small"><a href="{ANDROID_GUIDE}">The full Android guide</a></p></dialog>'''
